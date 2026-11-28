@@ -70,3 +70,38 @@ Exit: signed acceptance checklist. Production release requires explicit user app
 - Do not connect CITY FOOD to MAAROOF AI.
 - Do not expose Supabase service-role credentials in frontend code.
 - Keep data migrations and production deployment separate from source-code changes.
+
+
+## 10. Execution update — 2026-11-29
+
+The user directed that development continue without Supabase. Therefore:
+- Supabase restoration, inspection, schema work, RLS changes and database writes are excluded from this execution track.
+- No Supabase project is used as a dependency for the modules below.
+- Backend-dependent features remain contract stubs or blocked; do not fake successful persistence or order placement.
+
+### Completed in the working branch
+- `src/app/api.js`: isolated transport with HTTPS validation, path/method validation, async token retrieval, abort support, structured HTTP/network errors.
+- `src/app/api.test.js`: transport regression tests.
+- `src/app/cart-domain.js`: deterministic option-aware cart line identity and integer-IQD display calculations.
+- `src/app/cart-domain.test.js`: cart-domain regression tests.
+- `src/app/address-domain.js`: Basma City address normalization and validation.
+- `src/app/address-domain.test.js`: address validation regression tests.
+- `src/public/sw.js`: versioned public-shell caching; excludes API/function paths and requests carrying Authorization; safer push-click URL handling.
+- `.github/workflows/city-food-quality.yml`: Node test and Vite build workflow.
+
+### Current evidence limitations
+- The main app entry still loads the preserved minified bundle from `/assets/index-3pBSppkn.js`.
+- New domain modules are isolated and tested by source-level test files but are not yet wired into the live UI.
+- The workflow has been committed, but no run/status result is visible yet; CI is not claimed to pass.
+- No live menu, order, staff role, delivery fee, or address-coverage contract has been verified.
+- No live checkout, admin operation, or customer notification can be represented as implemented until a verified backend exists.
+
+### Next source-only sequence
+1. Inspect the actual static bundle and public assets; recover only behavior evidenced in the code.
+2. Introduce a dependency-injected runtime configuration boundary without embedding secrets.
+3. Integrate cart-domain and address-domain into the storefront only after identifying the current UI event/state contract.
+4. Add a local-only preview mode with clearly labeled demo data only if it cannot be confused with real orders.
+5. Extract customer-facing order-history and admin UI as non-operational views until a backend is available.
+6. Add browser regression tests and run CI before considering a preview deployment.
+
+Do not change the brand name **ستي فود**, the existing palette, or the preserved production bundle while this compatibility work is incomplete.
