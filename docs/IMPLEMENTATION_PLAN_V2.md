@@ -105,3 +105,22 @@ The user directed that development continue without Supabase. Therefore:
 6. Add browser regression tests and run CI before considering a preview deployment.
 
 Do not change the brand name **ستي فود**, the existing palette, or the preserved production bundle while this compatibility work is incomplete.
+
+
+## 11. Continued source-only implementation
+
+Additional isolated modules committed after the previous update:
+- `src/app/menu-domain.js` and tests: menu record normalization, mandatory availability flag, integer IQD price validation, HTTPS image URL validation, Arabic text/category/availability filtering.
+- `src/app/order-domain.js` and tests: explicit order transition graph, role preconditions for UI/domain validation, mandatory reason for rejection/cancellation, transition metadata.
+- `src/app/order-status.js` and tests: Arabic customer-facing status labels and progress mapping.
+- `src/app/address-domain.js`: whitespace normalization handles spaces, tabs and newlines.
+
+Important security boundary: order-domain role checks are a client-side/domain guard only. They do not authenticate staff. The actual backend must independently authorize every transition. No status change is persisted by these pure functions.
+
+Compatibility boundary remains unchanged:
+- `src/main.js` continues loading the existing deployed JS/CSS bundles.
+- No changes to the current manifest, HTML entry, route rewrite, package dependencies or existing storefront UI.
+- Supabase is not accessed or changed.
+- No real customer orders are submitted or stored by the new domain modules.
+
+Verification remains pending until GitHub Actions reports a completed run. A commit or a test file is not evidence that tests passed.
