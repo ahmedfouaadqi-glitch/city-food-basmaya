@@ -2,8 +2,10 @@ const ALLOWED_METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
 
 function normalizePath(path) {
   if (typeof path !== "string" || !path.trim()) throw new TypeError("مسار الطلب غير صالح");
-  const clean = path.trim().replace(/^\\/+|\\/+$/g, "");
-  if (!clean || clean.split("/").some((part) => part === "." || part === "..") || /^[a-z][a-z\\d+.-]*:/i.test(clean)) throw new TypeError("مسار الطلب غير صالح");
+  let clean = path.trim();
+  while (clean.startsWith("/")) clean = clean.slice(1);
+  while (clean.endsWith("/")) clean = clean.slice(0, -1);
+  if (!clean || clean.split("/").some((part) => !part || part === "." || part === "..") || clean.includes("://")) throw new TypeError("مسار الطلب غير صالح");
   return clean;
 }
 
@@ -15,9 +17,12 @@ async function readResponse(response) {
 
 /** Transport only: server remains authoritative for authorization and order pricing. */
 export function createApiClient({ baseUrl, apiKey, getAccessToken, fetchImpl = globalThis.fetch } = {}) {
-  if (typeof baseUrl !== "string" || !/^https:\\/\\//i.test(baseUrl)) throw new TypeError("عنوان API يجب أن يستخدم HTTPS");
+  let parsedBase;
+  try { parsedBase = new URL(baseUrl); } catch { throw new TypeError("عنوان API غير صالح"); }
+  if (parsedBase.protocol !== "https:") throw new TypeError("عنوان API يجب أن يستخدم HTTPS");
   if (typeof fetchImpl !== "function") throw new TypeError("واجهة fetch غير متاحة");
-  const root = baseUrl.replace(/\\/+$/, "");
+  let root = baseUrl;
+  while (root.endsWith("/")) root = root.slice(0, -1);
 
   return async function apiRequest(path, payload = null, method = "POST", options = {}) {
     const route = normalizePath(path);
