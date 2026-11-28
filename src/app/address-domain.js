@@ -1,7 +1,7 @@
 function cleanText(value, field, maxLength, required = false) {
   if (value === undefined || value === null) value = "";
   if (typeof value !== "string") throw new TypeError(`${field} يجب أن يكون نصاً`);
-  const result = value.trim().split(" ").filter(Boolean).join(" ");
+  const result = value.trim().split(/\\s+/).filter(Boolean).join(" ");
   if (required && !result) throw new TypeError(`${field} مطلوب`);
   if (result.length > maxLength) throw new RangeError(`${field} أطول من المسموح`);
   return result;
