@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Category, loadCatalog, Product, supabaseConfigured } from "./lib/supabase";
+import { loadCatalog, supabaseConfigured } from "./lib/supabase";
+import type { Category, Product } from "./lib/supabase";
 
 export default function App() {
   const [categories, setCategories] = useState<Category[]>([]);
