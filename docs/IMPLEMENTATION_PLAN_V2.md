@@ -137,3 +137,16 @@ Additional modules committed:
 - `docs/LEGACY_FRONTEND_CONTRACT.md`: records literal frontend API call sites and observed payload shapes while explicitly marking backend behavior unverified.
 
 The original UI bundle is still preserved and loaded. These domain modules are not yet integrated into its event handlers. No Supabase access or modification occurred. GitHub Actions has no visible run or status for the current PR head, so no test/build pass is claimed.
+
+
+## 13. Legacy menu adapter layer — 2026-11-29
+
+Added:
+- `src/app/legacy-adapters.js`: translates the observed `categories` and `products` row shapes into the normalized menu domain without changing the original response contract.
+- `src/app/legacy-adapters.test.js`: tests category/product mapping, large-price preservation, inactive category state and invalid source records.
+
+Observed mappings:
+- Category: `id`, `slug`, `name_ar`, `is_active`, `sort_order`.
+- Product: `id`, `category_id`, `name_ar`, `description_ar`, `price_iqd`, `large_price_iqd`, `is_available`, `image_path`, joined `categories.slug`, `sort_order`.
+
+This is a tested-by-source test module, not a claimed executed test result. The storefront remains on the preserved bundle; adapters are not wired into the live page yet. No backend, Supabase, deployment or production data was touched.
