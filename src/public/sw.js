@@ -1,1 +1,80 @@
-const C='city-food-app-v4';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['/','/manifest.webmanifest','/icon.svg']))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(fetch(e.request).then(r=>{if(r.ok){const x=r.clone();caches.open(C).then(c=>c.put(e.request,x))}return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('/'))))});self.addEventListener('push',e=>{let d={title:'ستي فود',body:'لديك تحديث جديد',url:'/'};try{d={...d,...e.data.json()}}catch{}e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:'/icon.svg',badge:'/icon.svg',data:{url:d.url}}))});self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow(e.notification.data?.url||'/'))});
+const CACHE_NAME = "city-food-public-shell-v5";
+const PRECACHE_URLS = ["/", "/manifest.webmanifest", "/icon.svg"];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((key) => key.startsWith("city-food-") && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+function isPublicStaticRequest(request, url) {
+  if (request.method !== "GET" || url.origin !== self.location.origin) return false;
+  if (request.headers.has("authorization")) return false;
+  if (url.pathname.startsWith("/functions/") || url.pathname.startsWith("/api/")) return false;
+  return url.pathname === "/" ||
+    url.pathname === "/manifest.webmanifest" ||
+    url.pathname === "/icon.svg" ||
+    url.pathname.startsWith("/assets/");
+}
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (!isPublicStaticRequest(request, url)) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type === "basic") {
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      if (request.mode === "navigate") {
+        const shell = await cache.match("/");
+        if (shell) return shell;
+      }
+      return new Response("أنت غير متصل بالإنترنت. تحقق من اتصالك ثم أعد المحاولة.", {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
+  })());
+});
+
+self.addEventListener("push", (event) => {
+  let data = { title: "ستي فود", body: "لديك تحديث جديد", url: "/" };
+  try {
+    if (event.data) data = { ...data, ...event.data.json() };
+  } catch {
+    // Keep safe default notification content for malformed payloads.
+  }
+  event.waitUntil(self.registration.showNotification(data.title || "ستي فود", {
+    body: data.body || "لديك تحديث جديد",
+    icon: "/icon.svg",
+    badge: "/icon.svg",
+    data: { url: typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/" },
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = event.notification.data?.url || "/";
+  event.waitUntil(self.clients.openWindow(target));
+});
