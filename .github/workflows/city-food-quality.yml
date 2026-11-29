@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/city-food-engineering-v2-2026-11-29
+      - feat/city-food-open-trial-theme
   pull_request:
     branches:
       - main
