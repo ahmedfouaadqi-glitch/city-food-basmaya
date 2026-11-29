@@ -185,7 +185,7 @@ Deno.serve(async (req: Request) => {
 
     if (route === "admin/orders" && method === "GET") {
       const rows = await db("city_food_orders?select=*,city_food_order_items(product_name,quantity,line_total)&order=created_at.desc&limit=100");
-      return reply({ orders: rows.map((o: any) => ({ ...o, customer_phone: safePhone(o.customer_phone), building_letter: "", building_number: "", apartment_number: "", address_text: "بيانات العنوان محمية في وضع التجربة", total_iqd: o.total, customer_note: o.customer_note || o.notes, order_items: (o.city_food_order_items || []).map((i: any) => ({ product_name_ar: i.product_name, quantity: i.quantity, line_total_iqd: i.line_total })) })) });
+      return reply({ orders: rows.map((o: any) => ({ ...o, customer_phone: safePhone(o.customer_phone), building_letter: "", building_number: "", apartment_number: "", address_text: "بيانات العنوان محمية", total_iqd: o.total, customer_note: o.customer_note || o.notes, order_items: (o.city_food_order_items || []).map((i: any) => ({ product_name_ar: i.product_name, quantity: i.quantity, line_total_iqd: i.line_total })) })) });
     }
     if (route === "admin/orders" && method === "PATCH") {
       const input = await body(req);
