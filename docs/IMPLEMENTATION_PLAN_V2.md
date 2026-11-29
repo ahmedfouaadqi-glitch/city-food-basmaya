@@ -124,3 +124,16 @@ Compatibility boundary remains unchanged:
 - No real customer orders are submitted or stored by the new domain modules.
 
 Verification remains pending until GitHub Actions reports a completed run. A commit or a test file is not evidence that tests passed.
+
+
+## 12. Contract-alignment update — 2026-11-29
+
+The preserved bundle was inspected directly. Its observed API calls, checkout payload keys, status values, browser storage usage, and admin page routes are documented in `docs/LEGACY_FRONTEND_CONTRACT.md`.
+
+Additional modules committed:
+- `src/app/checkout-domain.js` and tests: validates the exact existing checkout payload keys (`customerName`, `customerPhone`, `address.buildingLetter`, `address.buildingNumber`, `address.apartmentNumber`, `note`, `items[{productId,quantity,size}]`). This is client-side validation only.
+- `src/app/order-domain.js` and tests: updated to the observed status vocabulary (`pending`, `confirmed`, `modified`, `preparing`, `out_for_delivery`, `delivered`, `rejected`, `cancelled`).
+- `src/app/order-status.js` and tests: Arabic labels and progress mapping aligned with the observed status values.
+- `docs/LEGACY_FRONTEND_CONTRACT.md`: records literal frontend API call sites and observed payload shapes while explicitly marking backend behavior unverified.
+
+The original UI bundle is still preserved and loaded. These domain modules are not yet integrated into its event handlers. No Supabase access or modification occurred. GitHub Actions has no visible run or status for the current PR head, so no test/build pass is claimed.
