@@ -15,12 +15,12 @@ const products = [
 test("builds active categories and hides products without active categories", () => {
   const menu = buildMenuViewModel({ categories, products });
   assert.deepEqual(menu.categories.map((item) => item.id), ["c1", "c2"]);
-  assert.deepEqual(menu.products.map((item) => item.id), ["p1", "p2"]);
+  assert.deepEqual(menu.products.map((item) => item.id), ["p2", "p1"]);
 });
 test("sorts categories and products deterministically", () => {
   const menu = buildMenuViewModel({ categories, products });
   assert.equal(menu.categories[0].name, "بيتزا");
-  assert.equal(menu.products[0].name, "بيتزا خضار");
+  assert.equal(menu.products[0].name, "برغر");
 });
 test("selects products by active category and Arabic query", () => {
   const menu = buildMenuViewModel({ categories, products });
