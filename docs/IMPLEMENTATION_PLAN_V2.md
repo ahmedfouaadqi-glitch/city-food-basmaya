@@ -159,3 +159,12 @@ Added:
 - `src/app/menu-view-model.test.js`: covers active-category filtering, orphan product exclusion, stable sorting, Arabic search and grouping.
 
 This module is a presentation-data layer only. It does not fetch records, render UI, write storage, or submit orders. It is ready to be integrated when the existing storefront event/state contract is extracted. Existing `main.js`, CSS/JS deployment bundles, HTML, manifest and routes remain unchanged. Supabase remains untouched. CI has not yet provided a completed test/build result.
+
+
+## 15. Admin order queue view-model
+
+Added:
+- `src/app/admin-orders-view.js`: pure selectors for the admin order queue, Arabic/customer/order-number search, status filtering, summary counts and the target status options observed in the existing admin selector.
+- `src/app/admin-orders-view.test.js`: covers filtering, search, summary counts, malformed inputs and exclusion of `pending`/`modified` from staff target-state options.
+
+The module is presentation logic only. It does not fetch or mutate orders and does not authorize staff. The live admin screen continues to be served by the preserved legacy bundle. No Supabase, backend, deployment or production data changes occurred.
