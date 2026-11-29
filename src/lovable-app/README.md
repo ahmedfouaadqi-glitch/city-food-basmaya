@@ -1,58 +1,42 @@
-# مطعمكم — Lovable-compatible React migration
+# مطعمكم — React storefront migration
 
-This directory is an isolated React 19 + TypeScript + Vite entry point. It is intended to be imported into Lovable with this directory selected as the project root.
+This directory contains the native React 19 + TypeScript + Vite customer storefront.
 
-## Current runtime (important)
+## Implemented
+- Native catalog, category filtering and Arabic search.
+- Product size selection, cart quantities and estimated totals.
+- Checkout using the existing `city-food-api` `orders` route.
+- Delivery-area lookup, order receipt, tracking, and customer response to pending modifications.
+- OpenStreetMap / Leaflet address pin selection and geolocation.
+- PWA manifest, service-worker registration, and install affordance.
 
-The current React entry point is a **compatibility shell**, not a completed React rewrite:
-- React mounts the application host element.
-- The shell loads Leaflet, the Supabase browser SDK, and the existing MAT3AMKOM browser bundle from `public/legacy/`.
-- The legacy bundle still owns the storefront, cart, checkout, tracking, admin screens, map interactions, and existing API calls.
-- The copied legacy JavaScript and CSS are retained to avoid silently dropping existing behavior during the migration.
+## Existing backend
+Use Supabase project `lckumqvlxnvbatigoxww`. No second project is required.
 
-The React catalog helper in `src/lib/supabase.ts` is groundwork for the later native React catalog; it is not currently the data path used by the compatibility shell.
-
-## Existing backend — preserve it
-
-Use the existing Supabase project `lckumqvlxnvbatigoxww`. Do not create another project, reset the database, or apply schema migrations as part of this frontend migration.
-
-Configure these variables in Lovable Project Settings → Environment Variables:
+Environment variables:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY` (publishable/anon key only)
+- Optional `VITE_CITY_FOOD_API_URL` (defaults to the existing Edge Function URL)
 
-Never expose the service-role key in browser code or frontend environment variables.
+Never expose the service-role key in browser code.
 
-## Local development
-
+## Development
 ```bash
 cp .env.example .env.local
 npm install
 npm run dev
-```
-
-## Validation
-
-```bash
 npm run typecheck
 npm run build
 ```
 
-These checks validate the React/Vite shell. They do not prove that the legacy application boots successfully in a real browser, that Supabase requests succeed, or that a customer can complete an order.
+## Not yet migrated / release blockers
+- Admin UI is intentionally not exposed in this React app yet. Source inspection found the current Edge Function returns `permissions: "open"` from `admin/bootstrap`, and admin routes use the service-role key without verifying an authenticated admin identity. This is a critical authorization gap. Before building or exposing admin screens, the Edge Function must enforce Supabase JWT verification and membership in `city_food_admins`; the table currently has no admin records.
+- Web Push subscription registration, VAPID key management and server-side push delivery are not implemented. A service-worker push event handler alone does not constitute working push notifications.
+- Full browser/device acceptance tests and live checkout tests have not been run. A live checkout creates a real order.
+- Production Vercel still points to the legacy app. Do not change its root directory until all customer flows, admin security, PWA and acceptance tests pass.
+- Lovable workspace import/creation is a separate authenticated action and has not been performed here.
 
-## Migration sequence
-
-1. Establish a reproducible browser smoke test for the current compatibility shell.
-2. Port the public catalog and category navigation into native React components.
-3. Port product options, cart state, delivery/address form, and order submission while preserving the existing Edge Function contract.
-4. Port customer order tracking and modification approval.
-5. Port admin screens and their existing API contracts; do not expose customer PII.
-6. Port map selection and address persistence.
-7. Implement and verify PWA installation and notification behavior.
-8. Run end-to-end acceptance tests against a safe test environment before any production switch.
-
-## Release constraints
-
-- Keep the existing production application and Supabase project intact during migration.
-- Do not switch the production Vercel root directory until the complete acceptance suite passes.
-- A successful TypeScript/Vite build is not a substitute for browser, backend, security, and order-flow verification.
-- Actual creation/connection of a project inside the user's Lovable workspace is a separate authenticated action; this repository folder alone does not prove that such a project exists.
+## Security and data constraints
+- Existing server-side price validation and order creation remain authoritative.
+- No Supabase schema or production data changes were made by this frontend migration.
+- Do not log tracking tokens, customer phone numbers, addresses or other order details.
