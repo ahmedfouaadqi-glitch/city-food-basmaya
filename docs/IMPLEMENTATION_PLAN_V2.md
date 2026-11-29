@@ -228,3 +228,28 @@ The owner has explicitly selected a fully open public trial for the entire CITY 
 
 ### Current release rule
 The user authorizes an open trial, not a production release. Merge to main and production promotion remain separate release actions after evidence-based tests; the trial preview can remain public and open.
+
+
+## 14. Live trial expansion — 2026-11-29
+
+### Additional implementation completed
+- Storefront and admin now display a visible public-trial warning. The storefront no longer presents the placeholder support phone as an operational contact.
+- Checkout loads active delivery areas from the public `delivery-areas` endpoint and requires the visitor to choose one.
+- The order API validates that the selected delivery area is active, calculates its delivery fee and enforces its minimum basket on the server.
+- The created order is associated with the selected delivery-area record.
+- Supabase Storage bucket `city-food-assets` remains public-read with its 5 MB image MIME constraints. Anonymous trial users now have upload/update/delete access only inside `products/` in this dedicated trial bucket.
+- Latest Edge Function is ACTIVE v4.
+- Latest source commit `04ce9d8d10d166893f8e27e8cc304b4b38b9ddd1` passed GitHub Actions run #93 (unit tests and Vite build) and Vercel Preview was READY.
+
+### Remaining validation priorities
+- Browser-test the new delivery-area selector and verify server rejection below the selected area's minimum.
+- Exercise anonymous image upload, update and delete from the public admin interface.
+- Exercise a synthetic order through tracking, admin status changes and customer view.
+- Exercise modification proposal, approval and rejection against the deployed API.
+- Verify notification preferences and read-state from the public admin interface.
+- Add delivery-area CRUD to the admin UI; the area is currently seeded in Supabase and consumed by checkout.
+- Add a safe trial reset workflow for synthetic orders and uploaded assets.
+- Run mobile PWA install/offline/update checks.
+
+### Trial-mode access policy
+All product features remain publicly reachable in the trial environment. This includes the admin workspace and trial Storage product-image management. Public access is deliberately scoped to the CITY FOOD trial project and its `city-food-assets/products/` object path. Do not expose service-role credentials or connect this trial to real customer/payment data.
