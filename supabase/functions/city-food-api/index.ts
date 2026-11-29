@@ -226,7 +226,7 @@ Deno.serve(async (req: Request) => {
         const modification = input.modification || {};
         const requested = Array.isArray(modification.items) ? modification.items.slice(0, 30) : [];
         if (!requested.length) return fail("أضف صنفاً واحداً على الأقل للتعديل");
-        const ids = [...new Set(requested.map((x: any) => cleanText(x.productId, 80)).filter(Boolean))];
+        const ids: string[] = [...new Set<string>(requested.map((x: any) => cleanText(x.productId, 80)).filter((id: string) => Boolean(id)))];
         const products = await getProducts(ids);
         if (products.length !== ids.length) return fail("أحد الأصناف غير موجود");
         const map = new Map(products.map((p: any) => [p.id, p]));
