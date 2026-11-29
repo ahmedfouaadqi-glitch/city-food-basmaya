@@ -1,1 +1,25 @@
-{"name":"مطعمكم - مطعم","short_name":"مطعمكم","description":"قائمة الطعام والطلب والتوصيل داخل بسماية","start_url":"/","scope":"/","display":"standalone","orientation":"portrait-primary","background_color":"#faf6f8","theme_color":"#100d16","lang":"ar","dir":"rtl","categories":["food","shopping"],"icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{
+  "name": "مطعمكم",
+  "short_name": "مطعمكم",
+  "description": "قائمة الطعام والطلب والتوصيل داخل بسماية",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fbf7f0",
+  "theme_color": "#8f102d",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": [
+    "food",
+    "shopping"
+  ],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

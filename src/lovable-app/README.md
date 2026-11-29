@@ -6,14 +6,14 @@
 - App mark: `public/icon.svg`; used for the browser favicon, PWA manifest and push notifications.
 - Typography: RTL Arabic UI using IBM Plex Sans Arabic; SVG wordmark includes Arabic-capable system fallbacks.
 - Canonical palette (keep these tokens consistent across screens):
-  - Ink: `#100d16`
-  - Plum: `#321522`
-  - Burgundy: `#76233f`
-  - Rose: `#9b3b5b`
-  - Teal: `#21b9b2`
-  - Gold: `#f2c14e`
-  - Surface: `#faf6f8`
-- Do not introduce the older red/orange palette from the preserved legacy bundle into the React storefront.
+  - Primary burgundy: `#8f102d`
+  - Deep burgundy: `#4b1023`
+  - Warm ivory: `#fbf7f0`
+  - Logo cream: `#fbf4eb`
+  - Gold: `#c08a2c`
+  - Muted text: `#82716c`
+  - Borders: `#eadfd3`
+- Use the attached arch-and-serving-hand emblem as the brand source. The customer storefront follows the warm ivory, burgundy and gold reference; do not introduce unrelated teal or dark-purple gradients.
 - The mirrored assets in `../public/` are compatibility copies only; keep them byte-identical when the brand artwork changes.
 
 

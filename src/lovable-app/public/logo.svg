@@ -1,14 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 230" role="img" aria-labelledby="title">
 <title id="title">مطعمكم</title>
-<g transform="translate(20 8) scale(.34)">
-<rect width="512" height="512" rx="112" fill="#100d16"/>
-<path d="M256 54c-100 0-181 81-181 181v180h362V235c0-100-81-181-181-181Z" fill="#faf6f8" stroke="#f2c14e" stroke-width="15"/>
-<path d="M256 88c-80 0-145 65-145 145v148h290V233c0-80-65-145-145-145Z" fill="none" stroke="#76233f" stroke-width="13"/>
-<path d="M220 173c-12-21 9-34 9-52m27 52c-12-21 9-34 9-52m27 52c-12-21 9-34 9-52" fill="none" stroke="#21b9b2" stroke-width="13" stroke-linecap="round"/>
-<path d="M155 310c0-57 45-103 101-103s101 46 101 103" fill="#76233f"/>
-<path d="M155 310h202l-18 28H173Z" fill="#f2c14e"/>
-<path d="M132 356h248" stroke="#76233f" stroke-width="16" stroke-linecap="round"/>
-<path d="M190 390h132" stroke="#21b9b2" stroke-width="12" stroke-linecap="round"/>
+<g transform="translate(0 0) scale(.43)">
+<title id="title">شعار مطعمكم</title>
+<path fill="#8f102d" d="M256 24 215 68c-43 39-92 53-118 92-25 37-35 82-35 127v197h388V287c0-45-10-90-35-127-26-39-75-53-118-92z"/>
+<path fill="#fbf4eb" d="M256 75c-30 37-76 51-104 79-31 31-44 70-44 116v164h296V270c0-46-13-85-44-116-28-28-74-42-104-79z"/>
+<path fill="none" stroke="#8f102d" stroke-width="13" d="M256 112c-25 29-62 42-87 65-25 24-35 55-35 94v140h244V271c0-39-10-70-35-94-25-23-62-36-87-65z"/>
+<path fill="#c08a2c" d="M256 139c-9 11-20 20-20 32 0 13 11 24 20 31 9-7 20-18 20-31 0-12-11-21-20-32zm-43 43c-12-1-25 8-35 20 10 12 23 21 35 20 13-1 24-12 31-20-7-8-18-19-31-20zm86 0c-13 1-24 12-31 20 7 8 18 19 31 20 12 1 25-8 35-20-10-12-23-21-35-20zm-43 43c-9 8-20 19-20 32 0 12 11 23 20 31 9-8 20-19 20-31 0-13-11-24-20-32z"/>
+<g fill="none" stroke="#c08a2c" stroke-width="20" stroke-linecap="round"><path d="M225 338c-35-37 36-58 15-100"/><path d="M265 342c-34-45 39-69 18-119"/><path d="M305 345c-24-30 28-44 17-78"/></g>
+<path fill="#8f102d" d="M140 386c12-61 57-91 116-91s104 30 116 91z"/>
+<path fill="#fbf4eb" d="M164 374c19-42 49-61 92-61s73 19 92 61z"/>
+<path fill="#8f102d" d="M160 381h192l-14 22H174z"/>
+<path fill="#c08a2c" d="M105 414q-18 0-18 13t18 15h302q18-2 18-15t-18-13z"/>
+<path fill="#8f102d" d="M142 465c32-30 58-36 89-27 18 5 39 0 59-8 18-7 35-4 40 5 5 10-12 18-27 27l-62 38c-21 13-44 15-72 14l-47 1-35-42z"/>
+<path fill="#fbf4eb" d="m101 466 27-10 51 57-26 22z"/>
 </g>
-<text x="690" y="126" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-family="IBM Plex Sans Arabic, Noto Sans Arabic, Tahoma, Arial, sans-serif" font-size="86" font-weight="700" fill="#100d16">مطعمكم</text>
+<text x="790" y="147" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-family="IBM Plex Sans Arabic, Noto Sans Arabic, Tahoma, Arial, sans-serif" font-size="104" font-weight="800" fill="#8f102d">مطعمكم</text>
 </svg>
