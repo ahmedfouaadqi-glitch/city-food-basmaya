@@ -150,3 +150,12 @@ Observed mappings:
 - Product: `id`, `category_id`, `name_ar`, `description_ar`, `price_iqd`, `large_price_iqd`, `is_available`, `image_path`, joined `categories.slug`, `sort_order`.
 
 This is a tested-by-source test module, not a claimed executed test result. The storefront remains on the preserved bundle; adapters are not wired into the live page yet. No backend, Supabase, deployment or production data was touched.
+
+
+## 14. Storefront menu view-model
+
+Added:
+- `src/app/menu-view-model.js`: composes the observed legacy category/product records using the adapters, excludes inactive categories and products without an active category, applies deterministic ordering, supports Arabic search/category filtering, and groups products for section rendering.
+- `src/app/menu-view-model.test.js`: covers active-category filtering, orphan product exclusion, stable sorting, Arabic search and grouping.
+
+This module is a presentation-data layer only. It does not fetch records, render UI, write storage, or submit orders. It is ready to be integrated when the existing storefront event/state contract is extracted. Existing `main.js`, CSS/JS deployment bundles, HTML, manifest and routes remain unchanged. Supabase remains untouched. CI has not yet provided a completed test/build result.
