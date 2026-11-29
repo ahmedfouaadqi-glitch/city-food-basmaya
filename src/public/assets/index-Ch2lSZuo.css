@@ -46,3 +46,5 @@ body{background:#f8f6fb;color:#171020}
 footer{border-color:#e7e0ed}
 .mobile-nav{border-top:1px solid #e7e0ed}
 @media(max-width:700px){.site{padding:0 15px}.hero{background:radial-gradient(ellipse at 15% 80%,#7136b580 0,transparent 38%),linear-gradient(145deg,#100d16,#251332 60%,#53218a)}}
+
+.category-icon{width:18px;height:18px;display:inline-block;vertical-align:middle;flex:none;color:currentColor}.cat-pill .category-icon{width:17px;height:17px;margin-left:5px}.photo-tag .category-icon{width:20px;height:20px}.category-symbol .category-icon{width:19px;height:19px}
