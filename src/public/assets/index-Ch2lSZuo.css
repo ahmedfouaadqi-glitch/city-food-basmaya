@@ -90,3 +90,8 @@ footer{border-color:#e7e0ed}
 .mobile-nav{background:#100d16;color:#e7d8df}
 .mobile-nav .selected{color:#f2c14e}
 @media(max-width:700px){.hero{background:radial-gradient(ellipse at 15% 80%,#76233f88 0,transparent 38%),linear-gradient(145deg,#100d16,#321522 60%,#54172f)}}
+
+/* Public trial notice */
+.trial-banner{display:block;background:#fff4d8;color:#573b12;border:1px solid #efd49a;border-radius:12px;padding:10px 14px;margin:14px 0 0;text-align:center;font-size:11px;font-weight:700;line-height:1.7}
+.admin-trial-banner{margin:0;border-radius:0;border-left:0;border-right:0}
+.trial-open{opacity:1!important;cursor:default!important}
