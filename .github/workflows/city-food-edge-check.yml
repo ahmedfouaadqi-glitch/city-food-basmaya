@@ -1,0 +1,21 @@
+name: City Food Edge Function validation
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/city-food-api/**"
+      - ".github/workflows/city-food-edge-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/city-food-api/**"
+      - ".github/workflows/city-food-edge-check.yml"
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Edge Function
+        run: deno check supabase/functions/city-food-api/index.ts

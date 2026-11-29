@@ -49,6 +49,27 @@ function safePhone(value: string) {
 function cleanText(value: unknown, max = 200) {
   return String(value ?? "").trim().slice(0, max);
 }
+async function authenticatedAdmin(req: Request) {
+  const authorization = req.headers.get("authorization") || "";
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
+  if (!match) return null;
+  const token = match[1].trim();
+  if (!token) return null;
+
+  // Verify the caller's JWT with Supabase Auth; never trust a decoded client claim.
+  const authResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: {
+      apikey: Deno.env.get("SUPABASE_ANON_KEY") || SERVICE_KEY,
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  if (!authResponse.ok) return null;
+  const user = await authResponse.json();
+  if (typeof user?.id !== "string" || !/^[0-9a-f-]{36}$/i.test(user.id)) return null;
+
+  const membership = await db(`city_food_admins?select=user_id&user_id=eq.${encodeURIComponent(user.id)}&limit=1`);
+  return membership?.length ? user : null;
+}
 async function body(req: Request) {
   try { return await req.json(); } catch { return {}; }
 }
@@ -69,6 +90,10 @@ Deno.serve(async (req: Request) => {
   const method = req.method.toUpperCase();
 
   try {
+    if (route.startsWith("admin/")) {
+      const admin = await authenticatedAdmin(req);
+      if (!admin) return fail("يجب تسجيل الدخول بحساب إداري مخوّل", 403);
+    }
     if (route === "health" && method === "GET") {
       return reply({ ok: true, project: "CITY FOOD" });
     }
@@ -89,7 +114,7 @@ Deno.serve(async (req: Request) => {
       const apartmentNumber = cleanText(address.apartmentNumber, 20);
       const items = Array.isArray(input.items) ? input.items.slice(0, 30) : [];
       if (customerName.length < 2 || customerPhone.length < 7 || !buildingNumber || !apartmentNumber || !items.length) return fail("يرجى إكمال بيانات الطلب والعنوان");
-      const ids = [...new Set(items.map((x: any) => cleanText(x.productId, 80)).filter(Boolean))];
+      const ids: string[] = [...new Set<string>(items.map((x: any) => cleanText(x.productId, 80)).filter((id: string) => Boolean(id)))];
       const products = await getProducts(ids);
       if (products.length !== ids.length) return fail("بعض المنتجات لم تعد متاحة");
       const productMap = new Map(products.map((p: any) => [p.id, p]));
@@ -201,7 +226,7 @@ Deno.serve(async (req: Request) => {
         const modification = input.modification || {};
         const requested = Array.isArray(modification.items) ? modification.items.slice(0, 30) : [];
         if (!requested.length) return fail("أضف صنفاً واحداً على الأقل للتعديل");
-        const ids = [...new Set(requested.map((x: any) => cleanText(x.productId, 80)).filter(Boolean))];
+        const ids: string[] = [...new Set<string>(requested.map((x: any) => cleanText(x.productId, 80)).filter((id: string) => Boolean(id)))];
         const products = await getProducts(ids);
         if (products.length !== ids.length) return fail("أحد الأصناف غير موجود");
         const map = new Map(products.map((p: any) => [p.id, p]));

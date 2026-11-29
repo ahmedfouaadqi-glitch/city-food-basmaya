@@ -10,7 +10,12 @@ export type DeliveryArea={id:string;name_ar:string;city_section:string|null;deli
 export type CartLine={product:Product;size:"regular"|"large";quantity:number};
 export type CheckoutInput={customerName:string;customerPhone:string;address:{buildingLetter:string;buildingNumber:string;apartmentNumber:string;deliveryAreaId:string;addressText:string;latitude?:number;longitude?:number};note:string;items:{productId:string;quantity:number;size:"regular"|"large"}[]};
 export type CreatedOrder={ok:true;orderNumber:number;trackingToken:string;total:number};
-async function api<T>(route:string,init:RequestInit={}):Promise<T>{if(!apiBase||!key)throw new Error("إعدادات خدمة الطلبات غير مكتملة");const res=await fetch(`${apiBase}/${route}`,{...init,headers:{apikey:key,"Content-Type":"application/json",...(init.headers||{})}});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(typeof data?.error==="string"?data.error:"تعذر إكمال الطلب");return data as T;}
+async function api<T>(route:string,init:RequestInit={}):Promise<T>{if(!apiBase||!key)throw new Error("إعدادات خدمة الطلبات غير مكتملة");const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+const headers = new Headers(init.headers);
+headers.set("apikey", key);
+headers.set("Content-Type", "application/json");
+if (session?.access_token) headers.set("Authorization", `Bearer ${session.access_token}`);
+const res=await fetch(`${apiBase}/${route}`,{...init,headers});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(typeof data?.error==="string"?data.error:"تعذر إكمال الطلب");return data as T;}
 export async function loadCatalog(){if(!supabase)throw new Error("إعدادات Supabase غير موجودة");const [c,p]=await Promise.all([supabase.from("city_food_categories").select("id,name_ar,name_en,slug,image_url,sort_order,is_active").eq("is_active",true).order("sort_order").order("id"),supabase.from("city_food_products").select("id,category_id,name_ar,name_en,description_ar,image_url,image_path,price_iqd,large_price_iqd,base_price,is_available,is_featured,sort_order").eq("is_available",true).order("sort_order").order("id")]);if(c.error)throw new Error(c.error.message);if(p.error)throw new Error(p.error.message);return{categories:(c.data??[]) as Category[],products:(p.data??[]) as Product[]};}
 export async function loadDeliveryAreas(){const r=await api<{areas:DeliveryArea[]}>("delivery-areas",{method:"GET"});return r.areas??[];}
 export async function createOrder(input:CheckoutInput){return api<CreatedOrder>("orders",{method:"POST",body:JSON.stringify(input)});}
