@@ -114,7 +114,7 @@ Deno.serve(async (req: Request) => {
       const apartmentNumber = cleanText(address.apartmentNumber, 20);
       const items = Array.isArray(input.items) ? input.items.slice(0, 30) : [];
       if (customerName.length < 2 || customerPhone.length < 7 || !buildingNumber || !apartmentNumber || !items.length) return fail("يرجى إكمال بيانات الطلب والعنوان");
-      const ids = [...new Set(items.map((x: any) => cleanText(x.productId, 80)).filter(Boolean))];
+      const ids: string[] = [...new Set<string>(items.map((x: any) => cleanText(x.productId, 80)).filter((id: string) => Boolean(id)))];
       const products = await getProducts(ids);
       if (products.length !== ids.length) return fail("بعض المنتجات لم تعد متاحة");
       const productMap = new Map(products.map((p: any) => [p.id, p]));
