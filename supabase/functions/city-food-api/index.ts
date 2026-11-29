@@ -76,7 +76,7 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: true, permissions: "open" });
     }
     if (route === "delivery-areas" && method === "GET") {
-      const areas = await db("city_food_delivery_areas?select=id,name_ar,city_section,delivery_fee,minimum_order,estimated_minutes&is_active=eq.true&order=sort_order.asc");
+      const areas = await db("city_food_delivery_areas?select=id,name_ar,city_section,delivery_fee,minimum_order,estimated_minutes&is_active=eq.true&order=sort_order.asc,id.asc");
       return reply({ areas: areas || [] });
     }
     if (route === "orders" && method === "POST") {
@@ -106,7 +106,7 @@ Deno.serve(async (req: Request) => {
         normalized.push({ product_id: product.id, product_name: product.name_ar, unit_price: price, quantity, selected_options: [{ size }], line_total: price * quantity });
       }
       const areaId = cleanText(address.deliveryAreaId, 80);
-      const areaRows = await db("city_food_delivery_areas?select=id,name_ar,city_section,delivery_fee,minimum_order&is_active=eq.true&order=sort_order.asc");
+      const areaRows = await db("city_food_delivery_areas?select=id,name_ar,city_section,delivery_fee,minimum_order&is_active=eq.true&order=sort_order.asc,id.asc");
       const area = areaRows.find((x: any) => x.id === areaId) || (!areaId ? areaRows[0] : null);
       if (!area) return fail("منطقة التوصيل غير متاحة", 422);
       const deliveryFee = Number(area.delivery_fee);
@@ -137,7 +137,7 @@ Deno.serve(async (req: Request) => {
         })
       });
       const order = Array.isArray(created) ? created[0] : created;
-      await db(`city_food_orders?id=eq.${order.order_id}`, { method: "PATCH", body: JSON.stringify({ delivery_area_id: area.id, address_text: [area.name_ar, area.city_section, buildingLetter, buildingNumber, apartmentNumber].filter(Boolean).join(" / ") }) });
+      await db(`city_food_orders?id=eq.${order.order_id}`, { method: "PATCH", body: JSON.stringify({ delivery_area_id: area.id, address_text: [area.name_ar, cleanText(address.addressText,240), buildingLetter, buildingNumber, apartmentNumber, address.latitude && address.longitude ? "https://www.openstreetmap.org/?mlat=" + Number(address.latitude) + "&mlon=" + Number(address.longitude) : ""].filter(Boolean).join(" / ") }) });
       return reply({ ok: true, orderNumber: order.order_number, trackingToken: token, total: Number(order.total) }, 201);    }
     if (route === "track" && method === "POST") {
       const input = await body(req);
@@ -243,7 +243,7 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: true });
     }
     if (route === "admin/products" && method === "GET") {
-      const rows = await db("products?select=*&order=sort_order.asc");
+      const rows = await db("products?select=*&order=sort_order.asc,id.asc");
       return reply({ products: rows });
     }
     if (route === "admin/products" && ["POST", "PATCH"].includes(method)) {
@@ -273,7 +273,7 @@ Deno.serve(async (req: Request) => {
       await db(`city_food_categories?id=eq.${id}`, { method: "DELETE" });
       return reply({ ok: true });
     }
-    if (route === "admin/categories" && method === "GET") return reply({ categories: await db("categories?select=*&order=sort_order.asc") });
+    if (route === "admin/categories" && method === "GET") return reply({ categories: await db("categories?select=*&order=sort_order.asc,id.asc") });
     if (route === "admin/categories" && ["POST", "PATCH"].includes(method)) {
       const input = await body(req);
       const record = { name_ar: cleanText(input.name_ar ?? input.name, 100), slug: cleanText(input.slug ?? input.name_ar, 80).toLowerCase().replace(/[^\p{L}\p{N}-]+/gu, "-"), sort_order: Math.floor(Number(input.sort_order) || 0), is_active: input.is_active !== false };
@@ -283,7 +283,7 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: true });
     }
     if (route === "admin/delivery-areas" && method === "GET") {
-      return reply({ areas: await db("city_food_delivery_areas?select=*&order=sort_order.asc") });
+      return reply({ areas: await db("city_food_delivery_areas?select=*&order=sort_order.asc,id.asc") });
     }
     if (route === "admin/delivery-areas" && ["POST", "PATCH"].includes(method)) {
       const input = await body(req);
