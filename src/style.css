@@ -1094,3 +1094,12 @@ th {
 .drawer-summary{flex-shrink:0}
 @media(max-width:700px){.modal-backdrop{padding:8px;align-items:flex-start}.modal{max-height:calc(100dvh - 16px);padding:16px}.delivery-map{height:190px}.checkout-modal .address-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.checkout-modal .address-grid .field:first-child{grid-column:auto}.drawer{width:min(100%,520px);max-height:100dvh}.drawer-summary{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
 @media(min-width:701px){.checkout-modal form{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.checkout-modal form>.field,.checkout-modal form>.address-title,.checkout-modal form>.map-tools,.checkout-modal form>.delivery-map,.checkout-modal form>.address-grid,.checkout-modal form>.save-address,.checkout-modal form>.checkout-total,.checkout-modal form>.modal-hint,.checkout-modal form>button{grid-column:1/-1}}
+
+/* Order progress feedback */
+.timeline-step i{transition:transform .28s ease,box-shadow .28s ease,background-color .28s ease}
+.timeline-step.done i{transform:scale(1.12);box-shadow:0 0 0 5px rgba(217,75,88,.12)}
+.timeline-step.done span{color:var(--red);font-weight:700}
+.track-status b{transition:color .25s ease,transform .25s ease;display:inline-block}
+.track-status b{animation:status-arrive .45s ease both}
+@keyframes status-arrive{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.timeline-step i,.track-status b{animation:none!important;transition:none!important}}
