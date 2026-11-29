@@ -185,3 +185,12 @@ Preserve the current Vite application entry and deployed visual assets while inc
 - Vercel production alias and deployment state.
 
 Each gap must be closed by inspecting the real system or explicitly marked as an approved product decision. Do not fabricate values or endpoints.
+
+
+## 10. Approved public-trial override — 2026-11-29
+
+The owner explicitly requires the whole CITY FOOD project to be publicly open for trial. For the trial deployment, the previous authenticated staff-session requirement for `/admin` and `/admin/orders` is intentionally disabled. Public visitors may explore the storefront, checkout, tracking, dashboard, order queue, catalog management, settings and notification controls.
+
+This is an explicit trial-only product decision, not an accidental security omission. The trial database must contain synthetic data only. Service-role keys and other infrastructure secrets remain server-side and are never exposed to the browser. The trial is not to be represented as production-safe or used for real customer orders/payments.
+
+Trial acceptance requires all public workflows to be reachable without a login gate, and all public operations to work against the isolated trial data set. No feature should be hidden or disabled merely because it is a trial.

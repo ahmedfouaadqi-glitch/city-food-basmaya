@@ -193,3 +193,63 @@ Added:
 Evidence boundary: the precise `track` endpoint response schema was not verified from server code. The tracking view-model therefore accepts normalized input and does not claim to deserialize the live response. No API request was sent and no order was accessed.
 
 All additions remain isolated source modules; no live UI wiring, backend changes, Supabase access, production deployment or data writes occurred. CI execution is still unconfirmed.
+
+
+## 13. Public trial decision and live execution — 2026-11-29
+
+The owner has explicitly selected a fully open public trial for the entire CITY FOOD product. This decision supersedes the earlier staff-login gate for the trial environment only.
+
+### Public trial behavior
+- Storefront, menu, checkout, tracking, admin dashboard, order queue, catalog CRUD, settings and notification controls are publicly reachable without a login gate.
+- The trial database must contain synthetic/demo data only. No real customer records, production orders, or live payment credentials are to be entered.
+- Supabase service-role credentials remain server-side and must never be embedded in the browser bundle.
+- The open trial is not a production-safe restaurant deployment. Do not promote a production alias or accept real payments under this mode.
+
+### Verified implementation on 2026-11-29
+- Frontend admin bootstrap no longer redirects unauthenticated visitors to the login screen.
+- Edge Function `city-food-api` is ACTIVE at version 3 with `verify_jwt=false`.
+- Admin order update accepts the frontend's `orderId` and `note` payload names.
+- Customer modification response validates the order tracking token and records approval/rejection.
+- Admin settings returns the array shape consumed by the legacy bundle.
+- Notification preference changes persist to `city_food_settings.notification_preferences`; read-state updates persist to `city_food_notifications`.
+- Supabase demo seed currently contains 3 categories, 4 synthetic products and 1 demo delivery area; order count is 0.
+- The trial-mode setting is enabled and marked synthetic-data-only.
+
+### Remaining implementation and verification
+1. Wire delivery-area selection into checkout; enforce zone fee and minimum order server-side.
+2. Complete catalog deletion/availability workflows and test image upload.
+3. Verify every admin screen and all public API response contracts against the deployed bundle.
+4. Run actual checkout → tracking → admin status transition → customer tracking regression using synthetic test identities.
+5. Verify modification proposal approval and rejection end-to-end.
+6. Complete notification event generation and test settings/read-state behavior.
+7. Run the CI workflow on this branch and fix all failures.
+8. Verify Vercel Preview from the exact latest branch commit.
+9. Keep all trial features open; do not reintroduce login gating. Protect only infrastructure secrets and prevent accidental use of real customer/payment data.
+
+### Current release rule
+The user authorizes an open trial, not a production release. Merge to main and production promotion remain separate release actions after evidence-based tests; the trial preview can remain public and open.
+
+
+## 14. Live trial expansion — 2026-11-29
+
+### Additional implementation completed
+- Storefront and admin now display a visible public-trial warning. The storefront no longer presents the placeholder support phone as an operational contact.
+- Checkout loads active delivery areas from the public `delivery-areas` endpoint and requires the visitor to choose one.
+- The order API validates that the selected delivery area is active, calculates its delivery fee and enforces its minimum basket on the server.
+- The created order is associated with the selected delivery-area record.
+- Supabase Storage bucket `city-food-assets` remains public-read with its 5 MB image MIME constraints. Anonymous trial users now have upload/update/delete access only inside `products/` in this dedicated trial bucket.
+- Latest Edge Function is ACTIVE v4.
+- Latest source commit `04ce9d8d10d166893f8e27e8cc304b4b38b9ddd1` passed GitHub Actions run #93 (unit tests and Vite build) and Vercel Preview was READY.
+
+### Remaining validation priorities
+- Browser-test the new delivery-area selector and verify server rejection below the selected area's minimum.
+- Exercise anonymous image upload, update and delete from the public admin interface.
+- Exercise a synthetic order through tracking, admin status changes and customer view.
+- Exercise modification proposal, approval and rejection against the deployed API.
+- Verify notification preferences and read-state from the public admin interface.
+- Add delivery-area CRUD to the admin UI; the area is currently seeded in Supabase and consumed by checkout.
+- Add a safe trial reset workflow for synthetic orders and uploaded assets.
+- Run mobile PWA install/offline/update checks.
+
+### Trial-mode access policy
+All product features remain publicly reachable in the trial environment. This includes the admin workspace and trial Storage product-image management. Public access is deliberately scoped to the CITY FOOD trial project and its `city-food-assets/products/` object path. Do not expose service-role credentials or connect this trial to real customer/payment data.

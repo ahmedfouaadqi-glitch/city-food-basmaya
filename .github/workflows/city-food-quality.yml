@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/city-food-engineering-v2-2026-11-29
+      - feat/city-food-open-trial-theme
   pull_request:
     branches:
       - main
@@ -23,8 +24,12 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --no-fund
+      - name: Audit dependency vulnerabilities
+        run: npm audit --audit-level=high
       - name: Run unit tests
         run: npm test
+      - name: Syntax-check preserved browser bundle
+        run: node --check public/assets/index-3pBSppkn.js
       - name: Build application
         run: npm run build
