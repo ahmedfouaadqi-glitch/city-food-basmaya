@@ -1,4 +1,4 @@
-const CACHE_NAME = "city-food-public-shell-v5";
+const CACHE_NAME = "mat3amkom-public-shell-v6";
 const PRECACHE_URLS = ["/", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -59,13 +59,13 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let data = { title: "ستي فود", body: "لديك تحديث جديد", url: "/" };
+  let data = { title: "مطعمكم", body: "لديك تحديث جديد", url: "/" };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {
     // Keep safe default notification content for malformed payloads.
   }
-  event.waitUntil(self.registration.showNotification(data.title || "ستي فود", {
+  event.waitUntil(self.registration.showNotification(data.title || "مطعمكم", {
     body: data.body || "لديك تحديث جديد",
     icon: "/icon.svg",
     badge: "/icon.svg",
