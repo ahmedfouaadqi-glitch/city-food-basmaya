@@ -258,6 +258,7 @@ Deno.serve(async (req: Request) => {
         large_price_iqd: input.large_price_iqd == null ? null : Math.max(0, Math.floor(Number(input.large_price_iqd) || 0)),
         is_available: input.is_available !== false,
         image_path: cleanText(input.image_path ?? input.imageUrl, 500) || null,
+        sort_order: Math.max(0, Math.floor(Number(input.sort_order) || 0)),
         category_id: cleanText(input.category_id, 80) || null,
       };
       if (!record.name_ar) return fail("اسم المنتج مطلوب");
