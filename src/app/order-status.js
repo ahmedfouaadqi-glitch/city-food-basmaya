@@ -1,20 +1,19 @@
 export const ORDER_STATUS_LABELS = Object.freeze({
-  placed: "بانتظار قبول المطعم",
-  accepted: "تم قبول الطلب",
-  rejected: "تم رفض الطلب",
+  pending: "طلب جديد",
+  confirmed: "تم قبول الطلب",
+  modified: "بانتظار موافقتك",
   preparing: "قيد التحضير",
-  ready: "الطلب جاهز",
   out_for_delivery: "خرج للتوصيل",
   delivered: "تم التسليم",
-  cancelled: "تم إلغاء الطلب",
+  rejected: "مرفوض",
+  cancelled: "ملغي",
 });
 
-export function getOrderStatusLabel(status) {
-  return ORDER_STATUS_LABELS[status] || "حالة غير معروفة";
-}
+export function getOrderStatusLabel(status) { return ORDER_STATUS_LABELS[status] || "حالة غير معروفة"; }
 
 export function getOrderProgress(status) {
-  const steps = ["placed", "accepted", "preparing", "ready", "out_for_delivery", "delivered"];
-  if (status === "rejected" || status === "cancelled") return { terminal: true, index: -1, steps };
-  return { terminal: false, index: steps.indexOf(status), steps };
+  const steps = ["pending", "confirmed", "preparing", "out_for_delivery", "delivered"];
+  if (status === "modified") return { terminal: false, awaitingCustomer: true, index: 1, steps };
+  if (status === "rejected" || status === "cancelled") return { terminal: true, awaitingCustomer: false, index: -1, steps };
+  return { terminal: false, awaitingCustomer: false, index: steps.indexOf(status), steps };
 }
