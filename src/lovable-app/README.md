@@ -1,4 +1,4 @@
-# MAT3AMKOM — Lovable-compatible React migration
+# مطعمكم — Lovable-compatible React migration
 
 This directory is an isolated React 19 + TypeScript + Vite entry point. It is intended to be imported into Lovable with this directory selected as the project root.
 
