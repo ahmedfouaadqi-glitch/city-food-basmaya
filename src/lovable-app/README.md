@@ -1,4 +1,4 @@
-# LUQMA — Lovable-compatible React migration
+# مطعمكم — Lovable-compatible React migration
 
 This directory is an isolated React 19 + TypeScript + Vite entry point. It is intended to be imported into Lovable with this directory selected as the project root.
 
@@ -6,7 +6,7 @@ This directory is an isolated React 19 + TypeScript + Vite entry point. It is in
 
 The current React entry point is a **compatibility shell**, not a completed React rewrite:
 - React mounts the application host element.
-- The shell loads Leaflet, the Supabase browser SDK, and the existing LUQMA browser bundle from `public/legacy/`.
+- The shell loads Leaflet, the Supabase browser SDK, and the existing MAT3AMKOM browser bundle from `public/legacy/`.
 - The legacy bundle still owns the storefront, cart, checkout, tracking, admin screens, map interactions, and existing API calls.
 - The copied legacy JavaScript and CSS are retained to avoid silently dropping existing behavior during the migration.
 

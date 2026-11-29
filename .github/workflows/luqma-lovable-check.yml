@@ -1,8 +1,8 @@
-name: LUQMA Lovable app validation
+name: Mat3amkom Lovable app validation
 on:
   push:
     branches:
-      - feat/luqma-lovable-react-foundation
+      - feat/mat3amkom-brand-identity
   pull_request:
     paths:
       - "src/lovable-app/**"

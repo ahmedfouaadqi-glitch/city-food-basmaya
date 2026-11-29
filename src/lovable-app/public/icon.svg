@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="لقمة"><rect width="512" height="512" rx="112" fill="#190d11"/><circle cx="256" cy="256" r="164" fill="none" stroke="#d94b58" stroke-width="20"/><circle cx="256" cy="256" r="102" fill="none" stroke="#f7e9e5" stroke-width="18"/><path d="M256 154v204M154 256h204M184 184l144 144M328 184 184 328" fill="none" stroke="#d94b58" stroke-width="12" stroke-linecap="round"/><path d="M130 405h252" stroke="#d8b56d" stroke-width="14" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+<title id="title">مطعمكم</title>
+<rect width="512" height="512" rx="112" fill="#100d16"/>
+<path d="M256 54c-100 0-181 81-181 181v180h362V235c0-100-81-181-181-181Z" fill="#faf6f8" stroke="#f2c14e" stroke-width="15"/>
+<path d="M256 88c-80 0-145 65-145 145v148h290V233c0-80-65-145-145-145Z" fill="none" stroke="#76233f" stroke-width="13"/>
+<path d="M220 173c-12-21 9-34 9-52m27 52c-12-21 9-34 9-52m27 52c-12-21 9-34 9-52" fill="none" stroke="#21b9b2" stroke-width="13" stroke-linecap="round"/>
+<path d="M155 310c0-57 45-103 101-103s101 46 101 103" fill="#76233f"/>
+<path d="M155 310h202l-18 28H173Z" fill="#f2c14e"/>
+<path d="M132 356h248" stroke="#76233f" stroke-width="16" stroke-linecap="round"/>
+<path d="M190 390h132" stroke="#21b9b2" stroke-width="12" stroke-linecap="round"/>
+</svg>
