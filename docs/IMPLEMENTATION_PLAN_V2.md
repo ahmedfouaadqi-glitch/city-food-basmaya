@@ -168,3 +168,28 @@ Added:
 - `src/app/admin-orders-view.test.js`: covers filtering, search, summary counts, malformed inputs and exclusion of `pending`/`modified` from staff target-state options.
 
 The module is presentation logic only. It does not fetch or mutate orders and does not authorize staff. The live admin screen continues to be served by the preserved legacy bundle. No Supabase, backend, deployment or production data changes occurred.
+
+
+## 16. Cart state and persistence adapter
+
+Added:
+- `src/app/cart-state.js`: immutable add/update/remove operations, stable line keys, item count and IQD summary composition, plus an injected versioned storage adapter.
+- `src/app/cart-state.test.js`: covers merge behavior, option separation, quantity changes, removal, totals, persistence and malformed stored data.
+
+The storage adapter accepts a storage implementation and key from the caller; it does not access browser globals or assume localStorage. It stores cart contents only, not customer identity, phone, tracking tokens or order credentials.
+
+## 17. Admin catalogue selectors
+
+Added:
+- `src/app/admin-catalog-view.js`: product/category search, availability and active-state filters, and catalogue summary counts using the observed legacy field names.
+- `src/app/admin-catalog-view.test.js`: covers filters, Arabic search, summary counts and invalid input.
+
+## 18. Customer order tracking view-model
+
+Added:
+- `src/app/order-tracking-view.js`: maps a normalized tracking result to Arabic status/progress presentation and validates order number/tracking token input before the caller submits a tracking request.
+- `src/app/order-tracking-view.test.js`: covers active progress, modification-awaiting-customer, terminal states and input validation.
+
+Evidence boundary: the precise `track` endpoint response schema was not verified from server code. The tracking view-model therefore accepts normalized input and does not claim to deserialize the live response. No API request was sent and no order was accessed.
+
+All additions remain isolated source modules; no live UI wiring, backend changes, Supabase access, production deployment or data writes occurred. CI execution is still unconfirmed.
