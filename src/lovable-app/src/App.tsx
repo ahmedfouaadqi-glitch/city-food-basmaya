@@ -1,141 +1,29 @@
-import { useEffect, useMemo, useState } from "react";
-import { loadCatalog, supabaseConfigured, type Category, type Product } from "./lib/supabase";
-
-const money = new Intl.NumberFormat("ar-IQ", { maximumFractionDigits: 0 });
-const formatPrice = (value: number | null | undefined) => value == null ? "السعر عند الطلب" : `${money.format(Number(value))} د.ع`;
-
-function ProductCard({ product }: { product: Product }) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const image = product.image_path || product.image_url;
-  return (
-    <article className="menu-card">
-      <div className="menu-card__media">
-        {image && !imageFailed ? (
-          <img src={image} alt={product.name_ar} loading="lazy" onError={() => setImageFailed(true)} />
-        ) : (
-          <div className="menu-card__placeholder" aria-label="لا توجد صورة متاحة">
-            <span>مطعمكم</span>
-          </div>
-        )}
-        {product.is_featured && <span className="menu-card__tag">مميز</span>}
-      </div>
-      <div className="menu-card__body">
-        <h3>{product.name_ar}</h3>
-        {product.description_ar && <p>{product.description_ar}</p>}
-        <div className="menu-card__prices">
-          <strong>{formatPrice(product.price_iqd ?? product.base_price)}</strong>
-          {product.large_price_iqd != null && <span>الحجم الكبير: {formatPrice(product.large_price_iqd)}</span>}
-        </div>
-      </div>
-    </article>
-  );
-}
-
-export default function App() {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [activeCategory, setActiveCategory] = useState("all");
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    loadCatalog()
-      .then((catalog) => {
-        if (!active) return;
-        setCategories(catalog.categories);
-        setProducts(catalog.products);
-      })
-      .catch((reason: unknown) => {
-        if (!active) return;
-        setError(reason instanceof Error ? reason.message : "تعذر تحميل قائمة الطعام");
-      })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
-
-  const visibleProducts = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase("ar");
-    return products.filter((product) => {
-      const categoryMatch = activeCategory === "all" || product.category_id === activeCategory;
-      const textMatch = !normalized || [product.name_ar, product.name_en, product.description_ar]
-        .filter(Boolean).some((value) => String(value).toLocaleLowerCase("ar").includes(normalized));
-      return categoryMatch && textMatch;
-    });
-  }, [products, activeCategory, query]);
-
-  return (
-    <main className="mat3amkom-app" dir="rtl">
-      <header className="site-header">
-        <a className="site-brand" href="/" aria-label="مطعمكم - الرئيسية">
-          <img src="/logo.svg" alt="مطعمكم" />
-        </a>
-        <nav className="site-nav" aria-label="التنقل الرئيسي">
-          <a href="#menu">قائمة الطعام</a>
-          <a href="#about">عن المطعم</a>
-        </nav>
-        <a className="header-action" href="#menu">استعرض القائمة <span aria-hidden="true">←</span></a>
-      </header>
-
-      <section className="hero-panel">
-        <div className="hero-panel__copy">
-          <span className="eyebrow">طازج · شهي · يومياً</span>
-          <h1>وجبتك المفضلة،<br /><em>على مزاجك.</em></h1>
-          <p>تصفح قائمة مطعمكم واختر من الأصناف المتاحة داخل بسماية.</p>
-          <a className="primary-action" href="#menu">اكتشف قائمة الطعام <span aria-hidden="true">←</span></a>
-        </div>
-        <div className="hero-panel__art" aria-hidden="true">
-          <div className="hero-panel__ring"><span>مطعمكم</span><i>✦</i></div>
-          <b>طازج كل يوم</b>
-        </div>
-      </section>
-
-      <section className="menu-section" id="menu">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow eyebrow--dark">اختَر ما تحب</span>
-            <h2>قائمة الطعام</h2>
-            <p>أصناف مطعمكم المتاحة حالياً.</p>
-          </div>
-          <label className="search-field">
-            <span aria-hidden="true">⌕</span>
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن وجبتك..." aria-label="ابحث في قائمة الطعام" />
-          </label>
-        </div>
-
-        <div className="category-list" role="group" aria-label="تصفية حسب التصنيف">
-          <button className={activeCategory === "all" ? "category-chip is-active" : "category-chip"} onClick={() => setActiveCategory("all")}>الكل</button>
-          {categories.map((category) => (
-            <button key={category.id} className={activeCategory === category.id ? "category-chip is-active" : "category-chip"} onClick={() => setActiveCategory(category.id)}>
-              {category.name_ar}
-            </button>
-          ))}
-        </div>
-
-        {loading && <div className="catalog-state" role="status">جارٍ تحميل قائمة الطعام...</div>}
-        {!loading && error && (
-          <div className="catalog-state catalog-state--error" role="alert">
-            <strong>تعذر تحميل القائمة</strong>
-            <p>{supabaseConfigured ? error : "إعدادات الاتصال بقاعدة البيانات غير موجودة في بيئة التشغيل."}</p>
-            <button onClick={() => location.reload()}>إعادة المحاولة</button>
-          </div>
-        )}
-        {!loading && !error && visibleProducts.length === 0 && (
-          <div className="catalog-state">لا توجد أصناف مطابقة لبحثك.</div>
-        )}
-        {!loading && !error && visibleProducts.length > 0 && (
-          <div className="product-grid">
-            {visibleProducts.map((product) => <ProductCard key={product.id} product={product} />)}
-          </div>
-        )}
-      </section>
-
-      <footer className="site-footer" id="about">
-        <img src="/logo.svg" alt="مطعمكم" />
-        <span>بسماية · الدفع عند الاستلام</span>
-        <small>© مطعمكم — جميع الحقوق محفوظة</small>
-      </footer>
-    </main>
-  );
-}
+import {useEffect,useMemo,useState} from "react";
+import {createOrder,loadCatalog,loadDeliveryAreas,trackOrder,respondToModification,supabaseConfigured,type Category,type Product,type CartLine,type DeliveryArea,type CreatedOrder,type TrackedOrder} from "./lib/supabase";
+const money=new Intl.NumberFormat("ar-IQ",{maximumFractionDigits:0});
+const fmt=(v:number|null|undefined)=>v==null?"غير محدد":money.format(Number(v))+" د.ع";
+const price=(p:Product,s:"regular"|"large")=>Number(s==="large"&&p.large_price_iqd!=null?p.large_price_iqd:p.price_iqd??p.base_price);
+function ProductCard({product,onAdd}:{product:Product;onAdd:(p:Product,s:"regular"|"large")=>void}){const [size,setSize]=useState<"regular"|"large">("regular");const [bad,setBad]=useState(false);const img=product.image_path||product.image_url;return <article className="menu-card"><div className="menu-card__media">{img&&!bad?<img src={img} alt={product.name_ar} loading="lazy" onError={()=>setBad(true)}/>:<div className="menu-card__placeholder">مطعمكم</div>}{product.is_featured&&<span className="menu-card__tag">مميز</span>}</div><div className="menu-card__body"><h3>{product.name_ar}</h3>{product.description_ar&&<p>{product.description_ar}</p>}{product.large_price_iqd!=null&&<div className="size-picker"><button className={size==="regular"?"selected":""} onClick={()=>setSize("regular")}>عادي</button><button className={size==="large"?"selected":""} onClick={()=>setSize("large")}>كبير</button></div>}<div className="menu-card__prices"><strong>{fmt(price(product,size))}</strong><button className="add-button" onClick={()=>onAdd(product,size)}>أضف للسلة +</button></div></div></article>}
+export default function App(){
+const [categories,setCategories]=useState<Category[]>([]),[products,setProducts]=useState<Product[]>([]),[areas,setAreas]=useState<DeliveryArea[]>([]);
+const [category,setCategory]=useState("all"),[query,setQuery]=useState(""),[loading,setLoading]=useState(true),[error,setError]=useState("");
+const [cart,setCart]=useState<CartLine[]>([]),[cartOpen,setCartOpen]=useState(false),[checkoutOpen,setCheckoutOpen]=useState(false),[busy,setBusy]=useState(false),[formError,setFormError]=useState(""),[success,setSuccess]=useState<CreatedOrder|null>(null);
+const [trackingOpen,setTrackingOpen]=useState(false),[trackNumber,setTrackNumber]=useState(""),[trackToken,setTrackToken]=useState(""),[tracked,setTracked]=useState<TrackedOrder|null>(null),[trackError,setTrackError]=useState(""),[trackBusy,setTrackBusy]=useState(false);
+const [name,setName]=useState(""),[phone,setPhone]=useState(""),[letter,setLetter]=useState(""),[building,setBuilding]=useState(""),[apartment,setApartment]=useState(""),[areaId,setAreaId]=useState(""),[address,setAddress]=useState(""),[note,setNote]=useState("");
+useEffect(()=>{let live=true;Promise.all([loadCatalog(),loadDeliveryAreas()]).then(([c,a])=>{if(!live)return;setCategories(c.categories);setProducts(c.products);setAreas(a);if(a[0])setAreaId(a[0].id);}).catch(e=>{if(live)setError(e instanceof Error?e.message:"تعذر تحميل البيانات");}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[]);
+const shown=useMemo(()=>products.filter(p=>(category==="all"||p.category_id===category)&&(!query.trim()||[p.name_ar,p.name_en,p.description_ar].filter(Boolean).some(v=>String(v).toLowerCase().includes(query.trim().toLowerCase())))),[products,category,query]);
+const count=cart.reduce((n,x)=>n+x.quantity,0),subtotal=cart.reduce((n,x)=>n+price(x.product,x.size)*x.quantity,0),area=areas.find(a=>a.id===areaId),total=subtotal+Number(area?.delivery_fee||0);
+function add(p:Product,s:"regular"|"large"){setCart(old=>{const found=old.find(x=>x.product.id===p.id&&x.size===s);return found?old.map(x=>x===found?{...x,quantity:x.quantity+1}:x):[...old,{product:p,size:s,quantity:1}]});setCartOpen(true)}
+function qty(id:string,s:"regular"|"large",d:number){setCart(old=>old.map(x=>x.product.id===id&&x.size===s?{...x,quantity:x.quantity+d}:x).filter(x=>x.quantity>0))}
+async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setFormError("");if(subtotal<Number(area?.minimum_order||0)){setFormError("الحد الأدنى للطلب: "+fmt(area?.minimum_order));return}setBusy(true);try{const r=await createOrder({customerName:name,customerPhone:phone,address:{buildingLetter:letter,buildingNumber:building,apartmentNumber:apartment,deliveryAreaId:areaId,addressText:address},note,items:cart.map(x=>({productId:x.product.id,quantity:x.quantity,size:x.size}))});setSuccess(r);setCart([]);setCheckoutOpen(false);setCartOpen(false);try{localStorage.setItem("mat3amkom:last-order",JSON.stringify({orderNumber:r.orderNumber,trackingToken:r.trackingToken}))}catch{}}catch(e){setFormError(e instanceof Error?e.message:"تعذر إرسال الطلب")}finally{setBusy(false)}}
+return <main className="mat3amkom-app" dir="rtl">
+<header className="site-header"><a className="site-brand" href="/"><img src="/logo.svg" alt="مطعمكم"/></a><nav className="site-nav"><a href="#menu">قائمة الطعام</a><a href="#about">عن المطعم</a><button className="nav-track" onClick={()=>setTrackingOpen(true)}>تتبع الطلب</button></nav><button className="header-action cart-trigger" onClick={()=>setCartOpen(true)}>السلة <span>{count}</span></button></header>
+<section className="hero-panel"><div className="hero-panel__copy"><span className="eyebrow">طازج · شهي · يومياً</span><h1>وجبتك المفضلة،<br/><em>على مزاجك.</em></h1><p>تصفح قائمة مطعمكم واختر من الأصناف المتاحة داخل بسماية.</p><a className="primary-action" href="#menu">اكتشف قائمة الطعام ←</a></div><div className="hero-panel__art"><div className="hero-panel__ring"><span>مطعمكم</span><i>✦</i></div><b>طازج كل يوم</b></div></section>
+<section className="menu-section" id="menu"><div className="section-heading"><div><span className="eyebrow eyebrow--dark">اختَر ما تحب</span><h2>قائمة الطعام</h2><p>أصناف مطعمكم المتاحة حالياً.</p></div><label className="search-field"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="ابحث عن وجبتك..." aria-label="ابحث في قائمة الطعام"/></label></div>
+<div className="category-list"><button className={category==="all"?"category-chip is-active":"category-chip"} onClick={()=>setCategory("all")}>الكل</button>{categories.map(c=><button key={c.id} className={category===c.id?"category-chip is-active":"category-chip"} onClick={()=>setCategory(c.id)}>{c.name_ar}</button>)}</div>
+{loading&&<div className="catalog-state">جارٍ تحميل قائمة الطعام...</div>}{!loading&&error&&<div className="catalog-state catalog-state--error"><strong>تعذر تحميل القائمة</strong><p>{supabaseConfigured?error:"إعدادات الاتصال غير موجودة."}</p><button onClick={()=>location.reload()}>إعادة المحاولة</button></div>}{!loading&&!error&&!shown.length&&<div className="catalog-state">لا توجد أصناف مطابقة.</div>}{!loading&&!error&&!!shown.length&&<div className="product-grid">{shown.map(p=><ProductCard key={p.id} product={p} onAdd={add}/>)}</div>}</section>
+<footer className="site-footer" id="about"><img src="/logo.svg" alt="مطعمكم"/><span>بسماية · الدفع عند الاستلام</span><small>© مطعمكم — جميع الحقوق محفوظة</small></footer>
+{cartOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setCartOpen(false)}}><section className="side-panel" role="dialog" aria-modal="true"><header className="panel-heading"><h2>سلة المشتريات</h2><button className="icon-close" onClick={()=>setCartOpen(false)}>×</button></header>{!cart.length?<div className="catalog-state">السلة فارغة. أضف وجبتك من القائمة.</div>:<><div className="cart-lines">{cart.map(x=><article className="cart-line" key={x.product.id+x.size}><div><strong>{x.product.name_ar}</strong><small>{x.size==="large"?"كبير":"عادي"} · {fmt(price(x.product,x.size))}</small><b>{fmt(price(x.product,x.size)*x.quantity)}</b></div><div className="quantity-control"><button onClick={()=>qty(x.product.id,x.size,-1)}>−</button><span>{x.quantity}</span><button onClick={()=>qty(x.product.id,x.size,1)}>+</button></div></article>)}</div><div className="cart-summary"><div><span>المجموع</span><strong>{fmt(subtotal)}</strong></div><div><span>التوصيل</span><strong>{fmt(area?.delivery_fee||0)}</strong></div><div className="grand-total"><span>الإجمالي</span><strong>{fmt(total)}</strong></div><button className="primary-action full-action" onClick={()=>{setCartOpen(false);setCheckoutOpen(true)}}>متابعة وإتمام الطلب</button></div></>}</section></div>}
+{checkoutOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy)setCheckoutOpen(false)}}><section className="checkout-modal" role="dialog" aria-modal="true"><header className="panel-heading"><h2>بيانات التوصيل</h2><button className="icon-close" disabled={busy} onClick={()=>setCheckoutOpen(false)}>×</button></header><form className="checkout-form" onSubmit={submit}><label>الاسم الكامل<input required minLength={2} maxLength={100} value={name} onChange={e=>setName(e.target.value)} autoComplete="name"/></label><label>رقم الهاتف<input required minLength={7} maxLength={30} type="tel" inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)} autoComplete="tel"/></label><div className="form-row"><label>حرف العمارة<input maxLength={8} value={letter} onChange={e=>setLetter(e.target.value)}/></label><label>رقم العمارة<input required maxLength={20} value={building} onChange={e=>setBuilding(e.target.value)}/></label></div><label>رقم الشقة<input required maxLength={20} value={apartment} onChange={e=>setApartment(e.target.value)}/></label><label>منطقة التوصيل<select required value={areaId} onChange={e=>setAreaId(e.target.value)}>{areas.map(a=><option key={a.id} value={a.id}>{a.name_ar} — {fmt(a.delivery_fee)}</option>)}</select></label><label>تفاصيل العنوان<input maxLength={240} value={address} onChange={e=>setAddress(e.target.value)} placeholder="أقرب نقطة دالة (اختياري)"/></label><label>ملاحظات<textarea rows={2} maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/></label><div className="checkout-total"><span>الإجمالي التقديري · الدفع عند الاستلام</span><strong>{fmt(total)}</strong></div>{formError&&<p className="form-error" role="alert">{formError}</p>}<button className="primary-action full-action" type="submit" disabled={busy||!areas.length}>{busy?"جارٍ إرسال الطلب...":"تأكيد وإرسال الطلب"}</button></form></section></div>}
+{trackingOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setTrackingOpen(false)}}><section className="checkout-modal" role="dialog" aria-modal="true"><header className="panel-heading"><h2>تتبع طلبك</h2><button className="icon-close" onClick={()=>{setTrackingOpen(false);setTracked(null);setTrackError("")}}>×</button></header><form className="checkout-form" onSubmit={async e=>{e.preventDefault();setTrackBusy(true);setTrackError("");setTracked(null);try{setTracked(await trackOrder(Number(trackNumber),trackToken))}catch(err){setTrackError(err instanceof Error?err.message:"تعذر العثور على الطلب")}finally{setTrackBusy(false)}}}><label>رقم الطلب<input required inputMode="numeric" value={trackNumber} onChange={e=>setTrackNumber(e.target.value)}/></label><label>رمز التتبع<input required value={trackToken} onChange={e=>setTrackToken(e.target.value)}/></label><button className="primary-action full-action" disabled={trackBusy}>{trackBusy?"جارٍ التحقق...":"عرض حالة الطلب"}</button></form>{trackError&&<p className="form-error">{trackError}</p>}{tracked&&<div className="tracking-result"><h3>الطلب #{tracked.order.order_number}</h3><strong className="tracking-status">{({pending:"طلب جديد",confirmed:"تم قبول الطلب",modified:"بانتظار موافقتك",preparing:"قيد التحضير",out_for_delivery:"خرج للتوصيل",delivered:"تم التسليم",rejected:"مرفوض",cancelled:"ملغي"} as Record<string,string>)[tracked.order.status]||tracked.order.status}</strong><p>الإجمالي: {fmt(Number(tracked.order.total_iqd))}</p><div className="tracking-items">{tracked.items.map((item,i)=><div key={i}><span>{item.product_name_ar} × {item.quantity}</span><b>{fmt(Number(item.line_total_iqd))}</b></div>)}</div><ol className="tracking-events">{tracked.events.map((event,i)=><li key={i}><b>{({pending:"طلب جديد",confirmed:"تم قبول الطلب",modified:"تعديل بانتظار الموافقة",preparing:"قيد التحضير",out_for_delivery:"خرج للتوصيل",delivered:"تم التسليم",rejected:"مرفوض",cancelled:"ملغي"} as Record<string,string>)[event.new_status]||event.new_status}</b><small>{event.reason||""} · {new Date(event.created_at).toLocaleString("ar-IQ")}</small></li>)}</ol>{tracked.order.status==="modified"&&<div className="modification-actions"><button onClick={async()=>{try{await respondToModification(Number(trackNumber),trackToken,true);setTracked(await trackOrder(Number(trackNumber),trackToken))}catch(e){setTrackError(e instanceof Error?e.message:"تعذر الرد")}}}>قبول التعديل</button><button onClick={async()=>{try{await respondToModification(Number(trackNumber),trackToken,false);setTracked(await trackOrder(Number(trackNumber),trackToken))}catch(e){setTrackError(e instanceof Error?e.message:"تعذر الرد")}}}>رفض التعديل</button></div>}</div>}</section></div>}\n{success&&<div className="modal-backdrop"><section className="success-modal" role="dialog" aria-modal="true"><div className="success-mark">✓</div><h2>تم إرسال طلبك</h2><p>رقم الطلب</p><strong className="order-number">{success.orderNumber}</strong><p>رمز التتبع — احتفظ به لمتابعة طلبك</p><code className="tracking-token">{success.trackingToken}</code><div className="checkout-total"><span>المبلغ عند الاستلام</span><strong>{fmt(success.total)}</strong></div><button className="primary-action full-action" onClick={()=>setSuccess(null)}>حسناً</button></section></div>}
+</main>}
