@@ -1075,3 +1075,31 @@ th {
     padding: 7px 9px;
   }
 }
+
+/* Responsive refinement: reduce decorative geometry and keep dialogs within viewport */
+.hero-glow,.hero-number,.hero-label,.photo-tag,.category-symbol{display:none!important}
+.hero,.admin-panel,.settings-grid,.modal,.drawer{background-image:none!important}
+.modal-backdrop{overflow-y:auto;align-items:flex-start;padding:clamp(10px,3vh,28px) 12px}
+.modal{width:min(620px,100%);max-height:calc(100dvh - 32px);overflow:auto;margin:auto}
+.checkout-modal{width:min(680px,100%)}
+.delivery-map{height:220px;min-height:180px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#f2f0ec;margin:8px 0 14px}
+.map-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}
+.map-tools span{font-size:11px;color:var(--muted)}
+.leaflet-container{font:inherit;z-index:1}
+.leaflet-control-attribution{font-size:9px!important}
+.modal form{display:grid;gap:10px}
+.modal .field{margin:0}
+.drawer{max-height:100dvh;overflow:hidden}
+.drawer .cart-list{overflow:auto;min-height:0}
+.drawer-summary{flex-shrink:0}
+@media(max-width:700px){.modal-backdrop{padding:8px;align-items:flex-start}.modal{max-height:calc(100dvh - 16px);padding:16px}.delivery-map{height:190px}.checkout-modal .address-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.checkout-modal .address-grid .field:first-child{grid-column:auto}.drawer{width:min(100%,520px);max-height:100dvh}.drawer-summary{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
+@media(min-width:701px){.checkout-modal form{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.checkout-modal form>.field,.checkout-modal form>.address-title,.checkout-modal form>.map-tools,.checkout-modal form>.delivery-map,.checkout-modal form>.address-grid,.checkout-modal form>.save-address,.checkout-modal form>.checkout-total,.checkout-modal form>.modal-hint,.checkout-modal form>button{grid-column:1/-1}}
+
+/* Order progress feedback */
+.timeline-step i{transition:transform .28s ease,box-shadow .28s ease,background-color .28s ease}
+.timeline-step.done i{transform:scale(1.12);box-shadow:0 0 0 5px rgba(217,75,88,.12)}
+.timeline-step.done span{color:var(--red);font-weight:700}
+.track-status b{transition:color .25s ease,transform .25s ease;display:inline-block}
+.track-status b{animation:status-arrive .45s ease both}
+@keyframes status-arrive{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.timeline-step i,.track-status b{animation:none!important;transition:none!important}}
