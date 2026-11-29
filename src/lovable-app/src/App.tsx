@@ -42,8 +42,8 @@ export default function App() {
 
   return <>
     <div id="app" aria-live="polite">
-      {!ready && !error && <div className="boot-screen" role="status">جارٍ تشغيل لقمة...</div>}
-      {error && <div className="boot-error" role="alert"><h1>تعذر تشغيل لقمة</h1><p>{error}</p><button onClick={() => location.reload()}>إعادة المحاولة</button></div>}
+      {!ready && !error && <div className="boot-screen" role="status">جارٍ تشغيل مطعمكم...</div>}
+      {error && <div className="boot-error" role="alert"><h1>تعذر تشغيل مطعمكم</h1><p>{error}</p><button onClick={() => location.reload()}>إعادة المحاولة</button></div>}
     </div>
   </>;
 }
