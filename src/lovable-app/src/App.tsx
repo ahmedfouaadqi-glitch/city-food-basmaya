@@ -1,48 +1,49 @@
-import { useEffect, useMemo, useState } from "react";
-import { loadCatalog, supabaseConfigured } from "./lib/supabase";
-import type { Category, Product } from "./lib/supabase";
+import { useEffect, useState } from "react";
+
+function loadScript(src: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(`script[data-luqma-src="${src}"]`);
+    if (existing?.dataset.loaded === "true") return resolve();
+    const script = existing ?? document.createElement("script");
+    script.src = src;
+    script.async = false;
+    script.dataset.luqmaSrc = src;
+    script.onload = () => { script.dataset.loaded = "true"; resolve(); };
+    script.onerror = () => reject(new Error(`تعذر تحميل ملف التطبيق: ${src}`));
+    if (!existing) document.body.appendChild(script);
+  });
+}
 
 export default function App() {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [active, setActive] = useState("all");
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    let alive = true;
-    loadCatalog().then((data) => {
-      if (!alive) return;
-      setCategories(data.categories); setProducts(data.products);
-    }).catch((reason: unknown) => {
-      if (alive) setError(reason instanceof Error ? reason.message : "حدث خطأ غير متوقع");
-    }).finally(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
+    let cancelled = false;
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "/legacy/luqma.css";
+    stylesheet.dataset.luqmaStyle = "true";
+    document.head.appendChild(stylesheet);
+
+    const start = async () => {
+      try {
+        await loadScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js");
+        await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
+        await loadScript("/legacy/luqma.js");
+        if (!cancelled) setReady(true);
+      } catch (reason) {
+        if (!cancelled) setError(reason instanceof Error ? reason.message : "تعذر تشغيل التطبيق");
+      }
+    };
+    void start();
+    return () => { cancelled = true; stylesheet.remove(); };
   }, []);
 
-  const visible = useMemo(() => products.filter((product) => {
-    const inCategory = active === "all" || product.category_id === active;
-    return inCategory && product.name_ar.toLocaleLowerCase("ar").includes(query.toLocaleLowerCase("ar"));
-  }), [products, active, query]);
-
-  return <main className="shell">
-    <header className="topbar">
-      <a className="brand" href="/" aria-label="لقمة الصفحة الرئيسية"><span className="brand-mark">ل</span><span><b>لقمة</b><small>LUQMA · BASMAYA</small></span></a>
-      <nav><a href="#menu">القائمة</a><a href="#about">عن لقمة</a></nav>
-      <a className="admin-link" href="/admin">الإدارة</a>
-    </header>
-    <section className="hero">
-      <div><span className="eyebrow">طازج · شهي · يومياً</span><h1>نكهة تحبها،<br/><em>وتوصلك لبابك.</em></h1><p>من مطبخ لقمة إلى بيتك في بسماية. اكتشف قائمتنا واطلب بسهولة.</p><a className="cta" href="#menu">استكشف القائمة <span>←</span></a></div>
-      <div className="hero-art" aria-hidden="true"><div className="plate">لقمة</div><span>MADE FRESH</span></div>
-    </section>
-    <section id="menu" className="menu">
-      <div className="section-title"><div><span className="eyebrow">اختياراتنا</span><h2>قائمة الطعام</h2></div><input aria-label="ابحث في القائمة" placeholder="ابحث عن وجبتك..." value={query} onChange={(e) => setQuery(e.target.value)} /></div>
-      {!supabaseConfigured && <p className="notice">إعدادات Supabase غير موجودة. انسخ .env.example إلى .env.local وأضف بيانات المشروع الحالي.</p>}
-      {error && <p className="error" role="alert">{error}</p>}
-      <div className="filters"><button className={active === "all" ? "selected" : ""} onClick={() => setActive("all")}>الكل</button>{categories.map((category) => <button key={category.id} className={active === category.id ? "selected" : ""} onClick={() => setActive(category.id)}>{category.name_ar}</button>)}</div>
-      {loading ? <p className="state">جارٍ تحميل القائمة...</p> : visible.length ? <div className="grid">{visible.map((product) => <article className="product" key={product.id}><div className="product-image">{product.image_url || product.image_path ? <img src={product.image_url || product.image_path || ""} alt={product.name_ar} loading="lazy"/> : <span>لقمة</span>}</div><div className="product-body"><h3>{product.name_ar}</h3>{product.description_ar && <p>{product.description_ar}</p>}<strong>{Number(product.price_iqd ?? product.base_price).toLocaleString("en-US")} د.ع</strong></div></article>)}</div> : !error && <p className="state">لا توجد منتجات في هذا القسم حالياً.</p>}
-    </section>
-    <footer id="about">لقمة · بسماية <span>وجبات طازجة كل يوم</span></footer>
-  </main>;
+  return <>
+    <div id="app" aria-live="polite">
+      {!ready && !error && <div className="boot-screen" role="status">جارٍ تشغيل لقمة...</div>}
+      {error && <div className="boot-error" role="alert"><h1>تعذر تشغيل لقمة</h1><p>{error}</p><button onClick={() => location.reload()}>إعادة المحاولة</button></div>}
+    </div>
+  </>;
 }
