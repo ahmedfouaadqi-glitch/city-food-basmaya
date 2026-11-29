@@ -1,34 +1,58 @@
-# LUQMA — Lovable-ready React application
+# LUQMA — Lovable-compatible React migration
 
-This folder is the isolated React 19 + TypeScript + Vite application intended to be selected as the project root when importing this repository into Lovable.
+This directory is an isolated React 19 + TypeScript + Vite entry point. It is intended to be imported into Lovable with this directory selected as the project root.
 
-## Existing backend
-Connect this app to the existing Supabase project `lckumqvlxnvbatigoxww`. Do not create a new Supabase project and do not run database reset/migration commands.
+## Current runtime (important)
 
-Set the following in Lovable Project Settings → Environment Variables:
+The current React entry point is a **compatibility shell**, not a completed React rewrite:
+- React mounts the application host element.
+- The shell loads Leaflet, the Supabase browser SDK, and the existing LUQMA browser bundle from `public/legacy/`.
+- The legacy bundle still owns the storefront, cart, checkout, tracking, admin screens, map interactions, and existing API calls.
+- The copied legacy JavaScript and CSS are retained to avoid silently dropping existing behavior during the migration.
+
+The React catalog helper in `src/lib/supabase.ts` is groundwork for the later native React catalog; it is not currently the data path used by the compatibility shell.
+
+## Existing backend — preserve it
+
+Use the existing Supabase project `lckumqvlxnvbatigoxww`. Do not create another project, reset the database, or apply schema migrations as part of this frontend migration.
+
+Configure these variables in Lovable Project Settings → Environment Variables:
 - `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY` (the existing publishable/anon key only)
+- `VITE_SUPABASE_ANON_KEY` (publishable/anon key only)
 
-Never put the service-role key in frontend variables.
+Never expose the service-role key in browser code or frontend environment variables.
 
 ## Local development
+
 ```bash
 cp .env.example .env.local
 npm install
 npm run dev
 ```
 
-## Build checks
+## Validation
+
 ```bash
 npm run typecheck
 npm run build
 ```
 
-## Current implementation scope
-- React + TypeScript application bootstrap.
-- Arabic RTL responsive storefront shell.
-- Catalog reads from the existing `city_food_categories` and `city_food_products` tables with deterministic ordering.
-- Explicit configuration and database-policy errors rather than a blank screen.
+These checks validate the React/Vite shell. They do not prove that the legacy application boots successfully in a real browser, that Supabase requests succeed, or that a customer can complete an order.
 
-## Not yet migrated
-Checkout, tracking, admin, notification UX, map picker, PWA, and order mutations remain in the legacy application/Edge Function. Port these incrementally and preserve the existing API and database contracts. Do not switch production until the complete acceptance suite passes.
+## Migration sequence
+
+1. Establish a reproducible browser smoke test for the current compatibility shell.
+2. Port the public catalog and category navigation into native React components.
+3. Port product options, cart state, delivery/address form, and order submission while preserving the existing Edge Function contract.
+4. Port customer order tracking and modification approval.
+5. Port admin screens and their existing API contracts; do not expose customer PII.
+6. Port map selection and address persistence.
+7. Implement and verify PWA installation and notification behavior.
+8. Run end-to-end acceptance tests against a safe test environment before any production switch.
+
+## Release constraints
+
+- Keep the existing production application and Supabase project intact during migration.
+- Do not switch the production Vercel root directory until the complete acceptance suite passes.
+- A successful TypeScript/Vite build is not a substitute for browser, backend, security, and order-flow verification.
+- Actual creation/connection of a project inside the user's Lovable workspace is a separate authenticated action; this repository folder alone does not prove that such a project exists.
