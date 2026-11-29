@@ -23,35 +23,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
+      - name: Install legacy test dependencies
         run: npm install --no-fund
-      - name: Audit dependency vulnerabilities
+      - name: Audit legacy test dependencies
         run: npm audit --audit-level=high
-      - name: Run unit tests
+      - name: Run repository unit tests
         run: npm test
-      - name: Syntax-check preserved browser bundle
-        shell: bash
-        run: |
-          node -e '
-            const { spawnSync } = require("node:child_process");
-            const result = spawnSync(process.execPath, ["--check", "public/assets/index-3pBSppkn.js"], { encoding: "utf8" });
-            if (result.status === 0) {
-              process.stdout.write(result.stdout || "Browser bundle syntax: OK\\n");
-              process.exit(0);
-            }
-            const lines = (result.stderr || result.stdout || "").split(/\\r?\\n/);
-            const errorIndex = lines.findIndex((line) => /SyntaxError:/.test(line));
-            const codeLine = lines[errorIndex - 2] || "";
-            const caretLine = lines[errorIndex - 1] || "";
-            const position = caretLine.indexOf("^");
-            console.error(lines.slice(0, Math.max(0, errorIndex - 2)).join("\\n"));
-            if (position >= 0 && codeLine) {
-              const start = Math.max(0, position - 180);
-              console.error("Syntax context: " + codeLine.slice(start, position + 180));
-              console.error("                " + " ".repeat(position - start) + "^");
-            }
-            console.error(lines.slice(errorIndex).join("\\n"));
-            process.exit(result.status || 1);
-          '
-      - name: Build application
-        run: npm run build
+      - name: Install active Mat3amkom app dependencies
+        run: npm --prefix lovable-app install --no-fund
+      - name: Build active Mat3amkom app
+        run: npm --prefix lovable-app run build
