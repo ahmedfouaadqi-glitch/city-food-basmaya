@@ -26,7 +26,8 @@ function isPublicStaticRequest(request, url) {
   if (url.pathname.startsWith("/functions/") || url.pathname.startsWith("/api/")) return false;
   return url.pathname === "/" ||
     url.pathname === "/manifest.webmanifest" ||
-    url.pathname === "/icon.svg" ||\n    url.pathname === "/logo.svg" ||
+    url.pathname === "/icon.svg" ||
+    url.pathname === "/logo.svg" ||
     url.pathname.startsWith("/assets/");
 }
 
