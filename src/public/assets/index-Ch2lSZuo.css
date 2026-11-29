@@ -95,3 +95,5 @@ footer{border-color:#e7e0ed}
 .trial-banner{display:block;background:#fff4d8;color:#573b12;border:1px solid #efd49a;border-radius:12px;padding:10px 14px;margin:14px 0 0;text-align:center;font-size:11px;font-weight:700;line-height:1.7}
 .admin-trial-banner{margin:0;border-radius:0;border-left:0;border-right:0}
 .trial-open{opacity:1!important;cursor:default!important}
+
+.brand img{width:164px;height:58px;object-fit:contain;display:block}@media(max-width:600px){.brand img{width:142px;height:50px}}
