@@ -27,5 +27,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Run unit tests
         run: npm test
+      - name: Syntax-check preserved browser bundle
+        run: node --check public/assets/index-3pBSppkn.js
       - name: Build application
         run: npm run build
