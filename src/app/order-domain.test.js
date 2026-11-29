@@ -12,7 +12,7 @@ test("requires staff role for fulfilment transitions", () => {
   assert.equal(transitionOrder({ id: "o1", status: "pending" }, "confirmed", { actorRole: "operator" }).status, "confirmed");
 });
 test("requires a reason for rejection and cancellation", () => {
-  assert.throws(() => transitionOrder({ id: "o1", status: "pending" }, "rejected", { actorRole: "admin" }), /السبب/);
+  assert.throws(() => transitionOrder({ id: "o1", status: "pending" }, "rejected", { actorRole: "admin" }), /سبب/);
   assert.equal(transitionOrder({ id: "o1", status: "pending" }, "rejected", { actorRole: "admin", reason: "غير متاح" }).status, "rejected");
 });
 test("allows customer cancellation before dispatch only", () => {
