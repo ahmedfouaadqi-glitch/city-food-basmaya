@@ -1,5 +1,22 @@
 # مطعمكم — React storefront migration
 
+## Brand identity contract
+- Brand name: **مطعمكم**. Keep the Arabic wordmark; do not reintroduce لقمة, LUQMA, or CITY FOOD in customer-facing UI.
+- Primary wordmark: `public/logo.svg`; used by the React header and footer.
+- App mark: `public/icon.svg`; used for the browser favicon, PWA manifest and push notifications.
+- Typography: RTL Arabic UI using IBM Plex Sans Arabic; SVG wordmark includes Arabic-capable system fallbacks.
+- Canonical palette (keep these tokens consistent across screens):
+  - Primary burgundy: `#8f102d`
+  - Deep burgundy: `#4b1023`
+  - Warm ivory: `#fbf7f0`
+  - Logo cream: `#fbf4eb`
+  - Gold: `#c08a2c`
+  - Muted text: `#82716c`
+  - Borders: `#eadfd3`
+- Use the attached arch-and-serving-hand emblem as the brand source. The customer storefront follows the warm ivory, burgundy and gold reference; do not introduce unrelated teal or dark-purple gradients.
+- The mirrored assets in `../public/` are compatibility copies only; keep them byte-identical when the brand artwork changes.
+
+
 This directory contains the native React 19 + TypeScript + Vite customer storefront.
 
 ## Implemented
